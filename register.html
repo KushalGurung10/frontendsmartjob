@@ -6,16 +6,23 @@
   <title>Register - Smart Job</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>body{font-family:'Poppins',sans-serif;background:#faf8ff;}</style>
+  <style>
+    body { font-family: 'Poppins', sans-serif; background: #faf8ff; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <main class="flex-grow flex items-center justify-center px-4 py-12">
     <div class="grid grid-cols-1 lg:grid-cols-2 max-w-5xl w-full bg-white rounded-xl overflow-hidden shadow">
+      
       <div class="hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br from-blue-700 to-blue-500 text-white">
         <div>
-          <h1 class="text-4xl font-extrabold leading-tight mb-6">Design Your <br />Professional Future.</h1>
-          <p class="text-lg opacity-90 max-w-sm">Join an elite network of professionals where job seeking is curated, not just listed.</p>
+          <h1 class="text-4xl font-extrabold leading-tight mb-6">
+            Design Your <br />Professional Future.
+          </h1>
+          <p class="text-lg opacity-90 max-w-sm">
+            Join an elite network of professionals where job seeking is curated, not just listed.
+          </p>
         </div>
       </div>
 
@@ -25,9 +32,7 @@
           <p class="text-slate-500 text-sm">Start your curated career journey today.</p>
         </div>
 
-        <div id="register-message" class="hidden mb-4 p-3 rounded-lg bg-green-100 text-green-700 text-sm font-medium">
-          Registered successfully. Now click Login.
-        </div>
+        <div id="register-message" class="hidden mb-4 p-3 rounded-lg text-sm font-medium"></div>
 
         <form id="register-form" class="space-y-5">
           <input id="name" class="w-full p-4 rounded-xl bg-slate-100 outline-none" type="text" placeholder="Full Name" required />
@@ -39,7 +44,17 @@
             <option value="recruiter">Recruiter</option>
           </select>
 
-          <button class="w-full bg-blue-700 text-white py-4 rounded-full font-semibold" type="submit">Register</button>
+          <!-- Recruiter only fields -->
+          <div id="recruiter-fields" class="hidden space-y-5">
+            <input id="companyName" class="w-full p-4 rounded-xl bg-slate-100 outline-none" type="text" placeholder="Company Name" />
+            <input id="companyWebsite" class="w-full p-4 rounded-xl bg-slate-100 outline-none" type="text" placeholder="Company Website" />
+            <textarea id="aboutCompany" class="w-full p-4 rounded-xl bg-slate-100 outline-none" rows="4" placeholder="About Company"></textarea>
+            <input id="companyLogo" class="w-full p-4 rounded-xl bg-slate-100 outline-none" type="text" placeholder="Company Logo URL (optional)" />
+          </div>
+
+          <button class="w-full bg-blue-700 text-white py-4 rounded-full font-semibold" type="submit">
+            Register
+          </button>
 
           <div class="text-center pt-2">
             <p class="text-sm text-slate-500">
@@ -58,24 +73,58 @@
   <script>
     loadComponent("footer", "components/footer.html");
 
+    const roleSelect = document.getElementById("role");
+    const recruiterFields = document.getElementById("recruiter-fields");
+    const messageBox = document.getElementById("register-message");
+
+    function toggleRecruiterFields() {
+      const isRecruiter = roleSelect.value === "recruiter";
+      recruiterFields.classList.toggle("hidden", !isRecruiter);
+
+      document.getElementById("companyName").required = isRecruiter;
+    }
+
+    roleSelect.addEventListener("change", toggleRecruiterFields);
+    toggleRecruiterFields();
+
+    function showMessage(text, isError = false) {
+      messageBox.textContent = text;
+      messageBox.classList.remove("hidden");
+      messageBox.className = isError
+        ? "mb-4 p-3 rounded-lg bg-red-100 text-red-700 text-sm font-medium"
+        : "mb-4 p-3 rounded-lg bg-green-100 text-green-700 text-sm font-medium";
+    }
+
     document.getElementById("register-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+
+      const role = document.getElementById("role").value;
+
+      const payload = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+        role
+      };
+
+      if (role === "recruiter") {
+        payload.companyName = document.getElementById("companyName").value;
+        payload.companyWebsite = document.getElementById("companyWebsite").value;
+        payload.aboutCompany = document.getElementById("aboutCompany").value;
+        payload.companyLogo = document.getElementById("companyLogo").value;
+      }
 
       try {
         await apiFetch("/auth/register", {
           method: "POST",
-          body: JSON.stringify({
-            name: document.getElementById("name").value,
-            email: document.getElementById("email").value,
-            password: document.getElementById("password").value,
-            role: document.getElementById("role").value
-          })
+          body: JSON.stringify(payload)
         });
 
-        document.getElementById("register-message").classList.remove("hidden");
+        showMessage("Registered successfully. Now click Login.");
         document.getElementById("register-form").reset();
+        toggleRecruiterFields();
       } catch (err) {
-        alert(err.message);
+        showMessage(err.message, true);
       }
     });
   </script>
