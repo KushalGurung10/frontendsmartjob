@@ -10,7 +10,7 @@
     body { font-family: 'Poppins', sans-serif; background: #faf8ff; }
   </style>
 </head>
-<body onload="protect(); loadLayout('jobs'); loadEditJob()">
+<body onload="protect(); requireRecruiter(); loadLayout('jobs'); loadEditJob()">
 
   <div id="navbar"></div>
 
@@ -22,7 +22,7 @@
         <input id="title" class="w-full p-4 rounded-xl bg-slate-100 outline-none" type="text" placeholder="Job Title" required />
         <textarea id="description" class="w-full p-4 rounded-xl bg-slate-100 outline-none" rows="4" placeholder="Job Description" required></textarea>
         <textarea id="requirements" class="w-full p-4 rounded-xl bg-slate-100 outline-none" rows="4" placeholder="Requirements" required></textarea>
-        <input id="location" class="w-full p-4 rounded-xl bg-slate-100 outline-none" type="text" placeholder="Location" />
+        <input id="location" class="w-full p-4 rounded-xl bg-slate-100 outline-none" type="text" placeholder="Location" required />
         <input id="salaryRange" class="w-full p-4 rounded-xl bg-slate-100 outline-none" type="text" placeholder="Salary Range" />
         <input id="jobType" class="w-full p-4 rounded-xl bg-slate-100 outline-none" type="text" placeholder="Job Type" required />
         <input id="experienceLevel" class="w-full p-4 rounded-xl bg-slate-100 outline-none" type="text" placeholder="Experience Level" />

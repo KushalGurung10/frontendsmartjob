@@ -1,52 +1,333 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Profile - Smart Job</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-  <link rel="stylesheet" href="css/style.css" />
-</head>
-<body onload="protect(); loadLayout(); renderProfile()" class="bg-[#faf8ff]">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile - Smart Job</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #faf8ff;
+      }
+    </style>
+  </head>
+  <body onload="protect(); loadLayout('home'); loadProfilePage();" class="min-h-screen">
+    <div id="navbar"></div>
 
-  <div id="navbar"></div>
+    <main class="pt-28 pb-20 px-6 max-w-5xl mx-auto">
+      <div class="grid lg:grid-cols-[340px_1fr] gap-8">
+        <section class="bg-white rounded-3xl shadow p-6 h-fit">
+          <div class="flex flex-col items-center text-center">
+            <div class="relative">
+              <div
+                id="profile-image-wrap"
+                class="w-32 h-32 rounded-full bg-slate-200 overflow-hidden shadow flex items-center justify-center"
+              >
+                <span id="profile-avatar" class="text-4xl font-bold text-blue-700"></span>
+                <img
+                  id="profile-image"
+                  class="w-full h-full object-cover hidden"
+                  alt="Profile Photo"
+                />
+              </div>
 
-  <main class="pt-28 pb-20 px-6 max-w-4xl mx-auto">
-    <div class="card">
-      <div class="flex flex-col md:flex-row gap-6 items-center md:items-start">
-        <div class="w-24 h-24 rounded-full bg-blue-700 text-white flex items-center justify-center text-3xl font-bold" id="profile-avatar"></div>
+              <button
+                id="change-photo-btn"
+                onclick="document.getElementById('profile-photo-input').click()"
+                class="absolute bottom-1 right-1 bg-blue-700 text-white text-xs px-3 py-2 rounded-full shadow hover:bg-blue-800"
+              >
+                Change
+              </button>
 
-        <div class="flex-1">
-          <h1 id="profile-name" class="text-3xl font-bold"></h1>
-          <p id="profile-email" class="text-slate-500 mt-2"></p>
-          <span id="profile-role" class="badge badge-blue mt-4"></span>
+              <input
+                id="profile-photo-input"
+                type="file"
+                accept="image/*"
+                class="hidden"
+              />
+            </div>
 
-          <div class="mt-6">
-            <button onclick="location.href='settings.html'" class="btn-primary">Open Settings</button>
+            <h1 id="profile-name" class="text-3xl font-bold mt-5">Loading...</h1>
+            <p id="profile-email" class="text-slate-500 mt-2"></p>
+            <span
+              id="profile-role"
+              class="mt-4 inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 capitalize"
+            ></span>
+
+            <button
+              id="edit-profile-btn"
+              class="mt-6 bg-blue-700 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-800"
+            >
+              Edit Profile
+            </button>
           </div>
-        </div>
+
+          <div
+            id="profile-message"
+            class="hidden mt-5 rounded-xl px-4 py-3 text-sm font-medium"
+          ></div>
+        </section>
+
+        <section class="space-y-8">
+          <div id="profile-view" class="bg-white rounded-3xl shadow p-6">
+            <h2 class="text-2xl font-bold mb-6">Profile Details</h2>
+
+            <div class="grid md:grid-cols-2 gap-6">
+              <div>
+                <p class="text-sm text-slate-400 mb-2">Full Name</p>
+                <p id="view-name" class="text-slate-700 font-medium"></p>
+              </div>
+
+              <div>
+                <p class="text-sm text-slate-400 mb-2">Email</p>
+                <p id="view-email" class="text-slate-700 font-medium"></p>
+              </div>
+
+              <div>
+                <p class="text-sm text-slate-400 mb-2">Location</p>
+                <p id="view-location" class="text-slate-700 font-medium"></p>
+              </div>
+
+              <div>
+                <p class="text-sm text-slate-400 mb-2">Website</p>
+                <p id="view-website" class="text-slate-700 font-medium break-all"></p>
+              </div>
+            </div>
+
+            <div class="mt-8">
+              <p class="text-sm text-slate-400 mb-2">Bio</p>
+              <p id="view-bio" class="text-slate-700 leading-7"></p>
+            </div>
+          </div>
+
+          <div id="profile-edit" class="bg-white rounded-3xl shadow p-6 hidden">
+            <h2 class="text-2xl font-bold mb-6">Edit Profile</h2>
+
+            <form id="edit-profile-form" class="space-y-5">
+              <div>
+                <label class="block text-sm text-slate-500 mb-2">Full Name</label>
+                <input
+                  id="edit-name"
+                  type="text"
+                  class="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:ring-2 focus:ring-blue-200"
+                  required
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-500 mb-2">Bio</label>
+                <textarea
+                  id="edit-bio"
+                  rows="4"
+                  class="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:ring-2 focus:ring-blue-200"
+                  placeholder="Write a short bio"
+                ></textarea>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-sm text-slate-500 mb-2">Location</label>
+                  <input
+                    id="edit-location"
+                    type="text"
+                    class="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:ring-2 focus:ring-blue-200"
+                    placeholder="Your location"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm text-slate-500 mb-2">Website</label>
+                  <input
+                    id="edit-website"
+                    type="text"
+                    class="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:ring-2 focus:ring-blue-200"
+                    placeholder="https://example.com"
+                  />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button
+                  type="submit"
+                  class="bg-blue-700 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-800"
+                >
+                  Save Changes
+                </button>
+                <button
+                  type="button"
+                  onclick="cancelEdit()"
+                  class="border border-slate-300 text-blue-700 px-6 py-3 rounded-full font-semibold"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
       </div>
-    </div>
-  </main>
+    </main>
 
-  <div id="footer"></div>
+    <div id="footer"></div>
 
-  <script src="js/app.js"></script>
-  <script>
-    function renderProfile() {
-      const user = getUser();
-      if (!user) return;
+    <script src="js/app.js"></script>
+    <script>
+      let currentProfile = null;
 
-      document.getElementById("profile-name").textContent = user.name || "User";
-      document.getElementById("profile-email").textContent = user.email || "";
-      document.getElementById("profile-role").textContent = user.role || "";
-      document.getElementById("profile-avatar").textContent = (user.name || "U")
-        .split(" ")
-        .map(w => w[0])
-        .slice(0, 2)
-        .join("")
-        .toUpperCase();
-    }
-  </script>
-</body>
+      function showMessage(text, isError = false) {
+        const box = document.getElementById("profile-message");
+        box.textContent = text;
+        box.classList.remove("hidden");
+        box.className = isError
+          ? "mt-5 rounded-xl px-4 py-3 text-sm font-medium bg-red-100 text-red-700"
+          : "mt-5 rounded-xl px-4 py-3 text-sm font-medium bg-green-100 text-green-700";
+      }
+
+      function hideMessage() {
+        const box = document.getElementById("profile-message");
+        box.classList.add("hidden");
+        box.textContent = "";
+      }
+
+      function updateStoredUser(updated) {
+        const localUser = getUser();
+        if (!localUser) return;
+
+        localUser.name = updated.name || localUser.name;
+        localUser.email = updated.email || localUser.email;
+        localUser.role = updated.role || localUser.role;
+        localUser.profileImage = updated.profileImage || localUser.profileImage || "";
+
+        localStorage.setItem("user", JSON.stringify(localUser));
+      }
+
+      function fillProfile(data) {
+        currentProfile = data;
+
+        const name = data.name || "User";
+        const email = data.email || "";
+        const role = data.role || "";
+        const bio = data.bio || "No bio added yet.";
+        const location = data.location || "Not added";
+        const website = data.website || "Not added";
+        const initials = name
+          .split(" ")
+          .map((w) => w[0])
+          .slice(0, 2)
+          .join("")
+          .toUpperCase();
+
+        document.getElementById("profile-name").textContent = name;
+        document.getElementById("profile-email").textContent = email;
+        document.getElementById("profile-role").textContent = role;
+
+        document.getElementById("view-name").textContent = name;
+        document.getElementById("view-email").textContent = email;
+        document.getElementById("view-location").textContent = location;
+        document.getElementById("view-website").textContent = website;
+        document.getElementById("view-bio").textContent = bio;
+
+        document.getElementById("edit-name").value = name;
+        document.getElementById("edit-bio").value = data.bio || "";
+        document.getElementById("edit-location").value = data.location || "";
+        document.getElementById("edit-website").value = data.website || "";
+
+        const avatar = document.getElementById("profile-avatar");
+        const image = document.getElementById("profile-image");
+
+        if (data.profileImage) {
+          image.src = data.profileImage.startsWith("http")
+            ? data.profileImage
+            : `http://localhost:5000/${data.profileImage.replace(/^\/+/, "")}`;
+          image.classList.remove("hidden");
+          avatar.classList.add("hidden");
+        } else {
+          avatar.textContent = initials;
+          avatar.classList.remove("hidden");
+          image.classList.add("hidden");
+        }
+      }
+
+      async function loadProfilePage() {
+        try {
+          const data = await apiFetch("/users/profile");
+          fillProfile(data);
+          updateStoredUser(data);
+        } catch (err) {
+          showMessage(err.message, true);
+        }
+      }
+
+      document.getElementById("edit-profile-btn").addEventListener("click", () => {
+        hideMessage();
+        document.getElementById("profile-view").classList.add("hidden");
+        document.getElementById("profile-edit").classList.remove("hidden");
+      });
+
+      function cancelEdit() {
+        hideMessage();
+        document.getElementById("profile-edit").classList.add("hidden");
+        document.getElementById("profile-view").classList.remove("hidden");
+        if (currentProfile) fillProfile(currentProfile);
+      }
+
+      document.getElementById("edit-profile-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideMessage();
+
+        try {
+          const response = await apiFetch("/users/profile", {
+            method: "PUT",
+            body: JSON.stringify({
+              name: document.getElementById("edit-name").value,
+              bio: document.getElementById("edit-bio").value,
+              location: document.getElementById("edit-location").value,
+              website: document.getElementById("edit-website").value,
+            }),
+          });
+
+          const updated = response.user || response;
+          fillProfile(updated);
+          updateStoredUser(updated);
+
+          document.getElementById("profile-edit").classList.add("hidden");
+          document.getElementById("profile-view").classList.remove("hidden");
+          showMessage("Profile updated successfully");
+          await loadLayout("home");
+        } catch (err) {
+          showMessage(err.message, true);
+        }
+      });
+
+      document.getElementById("profile-photo-input").addEventListener("change", async function () {
+        hideMessage();
+
+        const file = this.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append("photo", file);
+
+        try {
+          const response = await apiFetch("/users/profile/photo", {
+            method: "POST",
+            body: formData,
+            headers: {},
+          });
+
+          const updated = response.user || response;
+          fillProfile(updated);
+          updateStoredUser(updated);
+          showMessage("Profile photo updated successfully");
+          await loadLayout("home");
+        } catch (err) {
+          showMessage(err.message, true);
+        }
+      });
+    </script>
+  </body>
 </html>
